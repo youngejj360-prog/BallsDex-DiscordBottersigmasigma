@@ -6,6 +6,7 @@ import random
 from tortoise import models, fields
 import logging
 import asyncio
+
 logger = logging.getLogger(__name__)
 from ballsdex.core.utils.transformers import (
     BallTransform,
@@ -36,14 +37,12 @@ from collections import defaultdict
 # -------
 
 # Owners who can give packs
-ownersid =[
-    749658746535280771,
-    767663084890226689
-]
+ownersid = [749658746535280771, 767663084890226689]
 
 
 # Cooldowns
 DAILY_COOLDOWN = timedelta(hours=24)
+
 
 class Owners(commands.GroupCog, name="owners"):
     """
@@ -83,7 +82,9 @@ class Owners(commands.GroupCog, name="owners"):
 
     async def getdasigmaballmate(self, player: Player) -> Ball | None:
         owned_ids = await BallInstance.filter(player=player).values_list("ball_id", flat=True)
-        all_balls = await Ball.filter(rarity__gte=0.03, rarity__lte=5.0, enabled=True).all() # same with the get_random_balls
+        all_balls = await Ball.filter(
+            rarity__gte=0.03, rarity__lte=5.0, enabled=True
+        ).all()  # same with the get_random_balls
 
         if not all_balls:
             return None
@@ -107,7 +108,7 @@ class Owners(commands.GroupCog, name="owners"):
             return None
 
         return random.choice(choices)
-    
+
     @app_commands.command(name="daily", description="Claim your daily Footballer!")
     async def dailys(self, interaction: discord.Interaction[BallsDexBot]):
         user_id = str(interaction.user.id)
@@ -115,7 +116,8 @@ class Owners(commands.GroupCog, name="owners"):
 
         if interaction.user.id not in ownersid:
             await interaction.response.send_message(
-                "❌ You’re not allowed to use this command.", ephemeral=True)
+                "❌ You’re not allowed to use this command.", ephemeral=True
+            )
             return
 
         player, _ = await Player.get_or_create(discord_id=str(interaction.user.id))
@@ -133,25 +135,29 @@ class Owners(commands.GroupCog, name="owners"):
         )
 
         emoji = self.bot.get_emoji(ball.emoji_id)
-        color_choice = random.choice([
-            discord.Color.from_rgb(229, 255, 0),
-            discord.Color.from_rgb(255, 0, 0),
-            discord.Color.from_rgb(0, 17, 255)
-        ])
+        color_choice = random.choice(
+            [
+                discord.Color.from_rgb(229, 255, 0),
+                discord.Color.from_rgb(255, 0, 0),
+                discord.Color.from_rgb(0, 17, 255),
+            ]
+        )
 
         embed = discord.Embed(
             title=f"{username}'s Daily Pack!",
             description=f"You received **{ball.country}**!",
-            color=color_choice
+            color=color_choice,
         )
         embed.add_field(
             name=f"{emoji} **{ball.country}** (Rarity: {ball.rarity})",
-            value=f"``💖 {instance.attack_bonus}`` ``⚽ {instance.health_bonus}``"
+            value=f"``💖 {instance.attack_bonus}`` ``⚽ {instance.health_bonus}``",
         )
 
         content, file, view = await instance.prepare_for_message(interaction)
         embed.set_image(url="attachment://" + file.filename)
-        embed.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
+        embed.set_author(
+            name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url
+        )
         embed.set_footer(text="Come back in 24 hours for your next claim!")
 
         await interaction.response.send_message(embed=embed, file=file, view=view)
@@ -164,15 +170,17 @@ class Owners(commands.GroupCog, name="owners"):
 
         if interaction.user.id not in ownersid:
             await interaction.response.send_message(
-                "❌ You’re not allowed to use this command.", ephemeral=True)
+                "❌ You’re not allowed to use this command.", ephemeral=True
+            )
             return
-
 
         player, _ = await Player.get_or_create(discord_id=str(interaction.user.id))
         ball = await self.getdasigmaballmate(player)
 
         if not ball:
-            await interaction.response.send_message("No footballers are available.", ephemeral=True)
+            await interaction.response.send_message(
+                "No footballers are available.", ephemeral=True
+            )
             return
 
         instance = await BallInstance.create(
@@ -183,7 +191,9 @@ class Owners(commands.GroupCog, name="owners"):
         )
 
         # Walkout-style embed animation
-        walkout_embed = discord.Embed(title="🎉 Weekly Pack Opening...", color=discord.Color.dark_gray())
+        walkout_embed = discord.Embed(
+            title="🎉 Weekly Pack Opening...", color=discord.Color.dark_gray()
+        )
         walkout_embed.set_footer(text="Come back in 7 days for your next claim!")
         await interaction.response.defer()
         msg = await interaction.followup.send(embed=walkout_embed)
@@ -198,7 +208,9 @@ class Owners(commands.GroupCog, name="owners"):
         await msg.edit(embed=walkout_embed)
 
         await asyncio.sleep(1.5)
-        walkout_embed.description += f"\n💖 **Health:** `{instance.health}`\n⚽ **Attack:** `{instance.attack}`"
+        walkout_embed.description += (
+            f"\n💖 **Health:** `{instance.health}`\n⚽ **Attack:** `{instance.attack}`"
+        )
         await msg.edit(embed=walkout_embed)
 
         await asyncio.sleep(1.5)
@@ -207,12 +219,14 @@ class Owners(commands.GroupCog, name="owners"):
         walkout_embed.color = discord.Color.from_rgb(229, 255, 0)  # You can randomize if you want
         walkout_embed.add_field(
             name=f"{emoji} **{ball.country}**",
-            value=f"Rarity: `{ball.rarity}`\n💖 `{instance.health}` ⚽ `{instance.attack}`"
+            value=f"Rarity: `{ball.rarity}`\n💖 `{instance.health}` ⚽ `{instance.attack}`",
         )
 
         content, file, view = await instance.prepare_for_message(interaction)
         walkout_embed.set_image(url="attachment://" + file.filename)
-        walkout_embed.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
+        walkout_embed.set_author(
+            name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url
+        )
 
         await msg.edit(embed=walkout_embed, attachments=[file], view=view)
         file.close()
@@ -221,21 +235,33 @@ class Owners(commands.GroupCog, name="owners"):
     async def store(self, interaction: discord.Interaction):
         # Check if user is allowed
         if interaction.user.id not in ownersid:
-            await interaction.response.send_message("🚫 You do not have access to the store.", ephemeral=True)
+            await interaction.response.send_message(
+                "🚫 You do not have access to the store.", ephemeral=True
+            )
             return
 
-        loading_msg = await interaction.response.send_message("🔄 Loading store...", ephemeral=False)
+        loading_msg = await interaction.response.send_message(
+            "🔄 Loading store...", ephemeral=False
+        )
         await asyncio.sleep(1.5)
 
         embed = discord.Embed(
             title="🛍️  Welcome to the Pack Store!",
             description="Here are the available packs you can choose from: (EDUCATIONAL PURPOSES ALL FAKE)",
-            color=discord.Color.purple()
+            color=discord.Color.purple(),
         )
-        embed.add_field(name="🎁 Classic Pack", value="Contains 1 random ball\n`/buy classic`", inline=False)
-        embed.add_field(name="🔥 Elite Pack", value="Guaranteed 8.0+ stats\n`/buy elite`", inline=False)
-        embed.add_field(name="💎 Legendary Pack", value="Rare or higher only\n`/buy legendary`", inline=False)
-        embed.add_field(name="🧪 Mystery Pack", value="??? (secret contents!)\n`/buy mystery`", inline=False)
+        embed.add_field(
+            name="🎁 Classic Pack", value="Contains 1 random ball\n`/buy classic`", inline=False
+        )
+        embed.add_field(
+            name="🔥 Elite Pack", value="Guaranteed 8.0+ stats\n`/buy elite`", inline=False
+        )
+        embed.add_field(
+            name="💎 Legendary Pack", value="Rare or higher only\n`/buy legendary`", inline=False
+        )
+        embed.add_field(
+            name="🧪 Mystery Pack", value="??? (secret contents!)\n`/buy mystery`", inline=False
+        )
         embed.set_footer(text="Use /buy <pack> to purchase your pack.")
         embed.set_thumbnail(url=self.bot.user.display_avatar.url)
 

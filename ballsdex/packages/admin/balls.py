@@ -45,6 +45,7 @@ async def save_file(attachment: discord.Attachment) -> Path:
     await attachment.save(path)
     return path.relative_to("./admin_panel/media/")
 
+
 class GDropView(ui.View):
     def __init__(self, ball_instance: BallInstance):
         super().__init__(timeout=None)
@@ -59,7 +60,6 @@ class GDropView(ui.View):
             )
             return
 
-
         player, _ = await Player.get_or_create(discord_id=interaction.user.id)
         self.ball_instance.player = player
         await self.ball_instance.save()
@@ -67,8 +67,7 @@ class GDropView(ui.View):
         self.claimed = True
 
         await interaction.response.send_message(
-            f"✅ You have claimed **{self.ball_instance}**!",
-            ephemeral=True
+            f"✅ You have claimed **{self.ball_instance}**!", ephemeral=True
         )
 
         # 🔽 INSERTED EMBED UPDATE BLOCK HERE
@@ -79,13 +78,12 @@ class GDropView(ui.View):
         button.disabled = True
         await interaction.message.edit(embed=embed, view=self)  # Edit message with new embed
 
-        
-
 
 async def give_to_user(self, user: discord.User):
     new_owner = await Player.get_or_create(discord_id=user.id)
     self.owner = new_owner[0]
     await self.save()
+
 
 class Balls(app_commands.Group):
     """
@@ -256,7 +254,7 @@ class Balls(app_commands.Group):
                 f"{' (' + ', '.join(special_attrs) + ')' if special_attrs else ''}.",
                 interaction.client,
             )
-            
+
     @app_commands.command()
     @app_commands.checks.has_any_role(*settings.root_role_ids)
     async def spawnrare(
@@ -321,13 +319,16 @@ class Balls(app_commands.Group):
             # For bulk rare spawning, we need a modified approach
             spawned = 0
             await interaction.response.send_message(
-                f"Starting rare spawn bomb in {(channel or interaction.channel).mention}...", ephemeral=True
+                f"Starting rare spawn bomb in {(channel or interaction.channel).mention}...",
+                ephemeral=True,
             )
-            
+
             for i in range(n):
                 if not countryball:
                     # Get random rare ball for each spawn
-                    rare_balls = await Ball.filter(rarity__gte=0.01, rarity__lte=2.5, enabled=True).all()
+                    rare_balls = await Ball.filter(
+                        rarity__gte=0.01, rarity__lte=2.5, enabled=True
+                    ).all()
                     if not rare_balls:
                         await interaction.followup.edit_message(
                             "@original",
@@ -339,7 +340,7 @@ class Balls(app_commands.Group):
                     ball = cog.countryball_cls(interaction.client, selected_ball)
                 else:
                     ball = cog.countryball_cls(interaction.client, countryball)
-                
+
                 ball.special = special
                 ball.atk_bonus = atk_bonus
                 ball.hp_bonus = hp_bonus
@@ -353,7 +354,7 @@ class Balls(app_commands.Group):
                     )
                     return
                 spawned += 1
-                
+
             await interaction.followup.edit_message(
                 "@original",
                 content=f"Successfully spawned {spawned} rare {settings.plural_collectible_name} "
@@ -377,14 +378,14 @@ class Balls(app_commands.Group):
                     ephemeral=True,
                 )
                 return
-            
+
             # Select random rare ball weighted by rarity
             weights = [ball.rarity for ball in rare_balls]
             selected_ball = random.choices(rare_balls, weights=weights, k=1)[0]
             ball = cog.countryball_cls(interaction.client, selected_ball)
         else:
             ball = cog.countryball_cls(interaction.client, countryball)
-        
+
         ball.special = special
         ball.atk_bonus = atk_bonus
         ball.hp_bonus = hp_bonus
@@ -458,7 +459,9 @@ class Balls(app_commands.Group):
             return
 
         # Check if there are any balls available for the specified regime
-        regime_balls_count = await Ball.filter(regime_id=regime.pk, enabled=True, rarity__gt=0).count()
+        regime_balls_count = await Ball.filter(
+            regime_id=regime.pk, enabled=True, rarity__gt=0
+        ).count()
         if regime_balls_count == 0:
             await interaction.response.send_message(
                 f"No spawnable {settings.plural_collectible_name} found for regime **{regime.name}**. "
@@ -470,24 +473,27 @@ class Balls(app_commands.Group):
         if n > 1:
             spawned = 0
             await interaction.response.send_message(
-                f"Starting regime spawn bomb in {(channel or interaction.channel).mention}...", ephemeral=True
+                f"Starting regime spawn bomb in {(channel or interaction.channel).mention}...",
+                ephemeral=True,
             )
-            
+
             for i in range(n):
                 # Get random ball from specified regime
-                regime_balls = await Ball.filter(regime_id=regime.pk, enabled=True, rarity__gt=0).all()
+                regime_balls = await Ball.filter(
+                    regime_id=regime.pk, enabled=True, rarity__gt=0
+                ).all()
                 if not regime_balls:
                     await interaction.followup.edit_message(
                         "@original",
                         content=f"No spawnable {settings.plural_collectible_name} found for regime **{regime.name}**.",
                     )
                     return
-                
+
                 # Weighted random selection based on rarity
                 weights = [ball.rarity for ball in regime_balls]
                 selected_ball = random.choices(regime_balls, weights=weights, k=1)[0]
                 ball = cog.countryball_cls(interaction.client, selected_ball)
-                
+
                 ball.special = special
                 ball.atk_bonus = atk_bonus
                 ball.hp_bonus = hp_bonus
@@ -501,7 +507,7 @@ class Balls(app_commands.Group):
                     )
                     return
                 spawned += 1
-                
+
             await interaction.followup.edit_message(
                 "@original",
                 content=f"Successfully spawned {spawned} {settings.plural_collectible_name} "
@@ -515,7 +521,7 @@ class Balls(app_commands.Group):
             return
 
         await interaction.response.defer(ephemeral=True, thinking=True)
-        
+
         # Get a random ball from the specified regime
         regime_balls = await Ball.filter(regime_id=regime.pk, enabled=True, rarity__gt=0).all()
         if not regime_balls:
@@ -524,12 +530,12 @@ class Balls(app_commands.Group):
                 ephemeral=True,
             )
             return
-        
+
         # Weighted random selection based on rarity
         weights = [ball.rarity for ball in regime_balls]
         selected_ball = random.choices(regime_balls, weights=weights, k=1)[0]
         ball = cog.countryball_cls(interaction.client, selected_ball)
-        
+
         ball.special = special
         ball.atk_bonus = atk_bonus
         ball.hp_bonus = hp_bonus
@@ -537,8 +543,8 @@ class Balls(app_commands.Group):
 
         if result:
             await interaction.followup.send(
-                f"{settings.collectible_name.title()} from regime **{regime.name}** spawned.", 
-                ephemeral=True
+                f"{settings.collectible_name.title()} from regime **{regime.name}** spawned.",
+                ephemeral=True,
             )
             special_attrs = []
             if special is not None:
@@ -615,7 +621,7 @@ class Balls(app_commands.Group):
         embed = discord.Embed(
             title=f"{settings.collectible_name} Given",
             description=cb_txt,
-            color=discord.Color.green()
+            color=discord.Color.green(),
         )
 
         # Send the message to the sender (interaction user)
@@ -628,10 +634,10 @@ class Balls(app_commands.Group):
         # Send the message to the user who received the ball
         await user.send(
             content=f"Hey {user.mention}, you've received a new {settings.collectible_name} "
-                    f"from {interaction.user.mention}!",
+            f"from {interaction.user.mention}!",
             embed=embed,
             file=file,
-            view=view
+            view=view,
         )
 
         # Log the action
@@ -863,16 +869,16 @@ class Balls(app_commands.Group):
         ball_instance = await BallInstance.create(ball=footballer, player=player)
 
         view = GDropView(ball_instance)  # 👈 Pass BallInstance
-    
+
         embed = Embed(
-                title=f"{footballer} has been dropped!",
-                description=(
-                    f"⚽ Dropped by {interaction.user.mention}\n\n"
-                    f"Click the button below to claim **{footballer}**!\n"
-                    f"Rarity: **{footballer.rarity}**"
-                ),
-                color=0x2ECC71,
-            )
+            title=f"{footballer} has been dropped!",
+            description=(
+                f"⚽ Dropped by {interaction.user.mention}\n\n"
+                f"Click the button below to claim **{footballer}**!\n"
+                f"Rarity: **{footballer.rarity}**"
+            ),
+            color=0x2ECC71,
+        )
 
         await interaction.followup.send(embed=embed, view=view)
 

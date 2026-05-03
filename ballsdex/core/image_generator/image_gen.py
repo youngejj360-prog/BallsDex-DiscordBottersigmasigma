@@ -45,12 +45,16 @@ def get_credit_color(image: Image.Image, region: tuple) -> tuple:
     brightness = sum(image.convert("L").getdata()) / image.width / image.height  # type: ignore
     return (0, 0, 0, 255) if brightness > 100 else (255, 255, 255, 255)
 
-    
-def draw_card(ball_instance: "BallInstance", media_path: str = "./admin_panel/media/", frame_overlay: Image.Image = None):
+
+def draw_card(
+    ball_instance: "BallInstance",
+    media_path: str = "./admin_panel/media/",
+    frame_overlay: Image.Image = None,
+):
     ball = ball_instance.countryball
     ball_health = (237, 115, 101, 255)
     ball_credits = ball.credits
-    
+
     if special_image := ball_instance.special_card:
         image = Image.open(media_path + special_image)
         if ball_instance.specialcard and ball_instance.specialcard.credits:
@@ -94,13 +98,13 @@ def draw_card(ball_instance: "BallInstance", media_path: str = "./admin_panel/me
         )
     rarity = ball_instance.countryball.rarity
     draw.text(
-    (1280, 10),
-    str(rarity),
-    font=stats_font,
-    fill=(255, 191, 0),
-    stroke_width=5,
-    stroke_fill=(0, 0, 0, 255),
-    anchor="ra",
+        (1280, 10),
+        str(rarity),
+        font=stats_font,
+        fill=(255, 191, 0),
+        stroke_width=5,
+        stroke_fill=(0, 0, 0, 255),
+        anchor="ra",
     )
     draw.text(
         (301, 1615),

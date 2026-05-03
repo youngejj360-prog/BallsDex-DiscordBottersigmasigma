@@ -96,7 +96,7 @@ def fill_bet_embed_fields(
     # Add summary info to bettor names if they have items
     bettor1_name = _get_bettor_name(bettor1, is_admin)
     bettor2_name = _get_bettor_name(bettor2, is_admin)
-    
+
     if bettor1.has_items():
         bettor1_name += f" ({bettor1.total_value})"
     if bettor2.has_items():
@@ -120,21 +120,21 @@ def fill_bet_embed_fields(
         # to do this, we add a 3rd empty field on each line (since 3 fields per line)
         i = 1
         while i < len(bettor1_proposal) or i < len(bettor2_proposal):
-            embed.add_field(name="\u200B", value="\u200B", inline=True)  # empty
+            embed.add_field(name="\u200b", value="\u200b", inline=True)  # empty
 
             if i < len(bettor1_proposal):
-                embed.add_field(name="\u200B", value=bettor1_proposal[i], inline=True)
+                embed.add_field(name="\u200b", value=bettor1_proposal[i], inline=True)
             else:
-                embed.add_field(name="\u200B", value="\u200B", inline=True)
+                embed.add_field(name="\u200b", value="\u200b", inline=True)
 
             if i < len(bettor2_proposal):
-                embed.add_field(name="\u200B", value=bettor2_proposal[i], inline=True)
+                embed.add_field(name="\u200b", value=bettor2_proposal[i], inline=True)
             else:
-                embed.add_field(name="\u200B", value="\u200B", inline=True)
+                embed.add_field(name="\u200b", value="\u200b", inline=True)
             i += 1
 
         # always add an empty field at the end, otherwise the alignment is off
-        embed.add_field(name="\u200B", value="\u200B", inline=True)
+        embed.add_field(name="\u200b", value="\u200b", inline=True)
 
     if len(embed) > 6000:
         if not compact:

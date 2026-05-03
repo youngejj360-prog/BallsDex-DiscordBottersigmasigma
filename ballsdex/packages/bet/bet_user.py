@@ -29,15 +29,14 @@ class BettingUser:
     def total_value(self) -> str:
         """Get a string representation of the total bet value."""
         parts = []
-        
+
         if self.proposal:
             ball_count = len(self.proposal)
             parts.append(f"{ball_count} ball{'s' if ball_count != 1 else ''}")
-        
-        
+
         if not parts:
             return "Nothing"
-        
+
         return " + ".join(parts)
 
     def has_items(self) -> bool:
@@ -45,9 +44,7 @@ class BettingUser:
         return len(self.proposal)
 
     @classmethod
-    async def from_player(
-        cls, player: "Player", bot: "ballsdexBot", is_admin: bool = False
-    ):
+    async def from_player(cls, player: "Player", bot: "ballsdexBot", is_admin: bool = False):
         user = await bot.fetch_user(player.discord_id)
         blacklisted = (
             await BlacklistedID.exists(discord_id=player.discord_id) if is_admin else None

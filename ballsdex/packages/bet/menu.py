@@ -169,14 +169,14 @@ class ConfirmView(View):
                 return
         await interaction.response.defer(ephemeral=True, thinking=True)
         if bettor.accepted:
-            await interaction.followup.send(
-                "You have already accepted this bet.", ephemeral=True
-            )
+            await interaction.followup.send("You have already accepted this bet.", ephemeral=True)
             return
         result = await self.bet.confirm(bettor)
         if self.bet.bettor1.accepted and self.bet.bettor2.accepted:
             if result:
-                await interaction.followup.send("The FootballDex Bet is now concluded.", ephemeral=True)
+                await interaction.followup.send(
+                    "The FootballDex Bet is now concluded.", ephemeral=True
+                )
             else:
                 await interaction.followup.send(
                     ":warning: An error occurred while concluding the bet.", ephemeral=True
@@ -356,7 +356,7 @@ class BetMenu:
             # Random winner selection (50/50)
             winner = random.choice([self.bettor1, self.bettor2])
             loser = self.bettor2 if winner == self.bettor1 else self.bettor1
-            
+
             winner.won = True
 
             try:
@@ -387,22 +387,18 @@ class BetMenu:
                     log_embed = discord.Embed(
                         title="FootballDex Bet Result",
                         color=discord.Colour.gold(),
-                        timestamp=datetime.utcnow()
+                        timestamp=datetime.utcnow(),
                     )
                     log_embed.add_field(
-                        name="Winner", 
-                        value=f"{winner.user.mention} ({winner.user.id})", 
-                        inline=True
+                        name="Winner",
+                        value=f"{winner.user.mention} ({winner.user.id})",
+                        inline=True,
                     )
                     log_embed.add_field(
-                        name="Loser", 
-                        value=f"{loser.user.mention} ({loser.user.id})", 
-                        inline=True
+                        name="Loser", value=f"{loser.user.mention} ({loser.user.id})", inline=True
                     )
                     log_embed.add_field(
-                        name="Items Won", 
-                        value=f"{len(all_balls)} players", 
-                        inline=True
+                        name="Items Won", value=f"{len(all_balls)} players", inline=True
                     )
                     await log_channel.send(embed=log_embed)
 
@@ -412,11 +408,11 @@ class BetMenu:
                     item.disabled = True  # type: ignore
 
                 await self.message.edit(embed=self.embed, view=self.current_view)
-                
+
                 # Remove from active bets
                 if self.channel.id in self.cog.bets:
                     del self.cog.bets[self.channel.id]
-                
+
                 return True
 
             except Exception as e:
@@ -596,8 +592,8 @@ class CountryballsSelector(Pages):
 class BulkAddView(CountryballsSelector):
     async def on_timeout(self) -> None:
         return await super().on_timeout()
-        
-        
+
+
 class BetViewSource(menus.ListPageSource):
     def __init__(self, entries: List[BettingUser]):
         super().__init__(entries, per_page=25)
@@ -629,15 +625,15 @@ class BetViewMenu(Pages):
                 if len(player.proposal) == 1
                 else f"{settings.plural_collectible_name}"
             )
-            
+
             description_parts = []
             if player.proposal:
                 description_parts.append(f"{len(player.proposal)} {plural_check}")
-            
+
             description = f"ID: {user_obj.id}"
             if description_parts:
                 description += f" | {' + '.join(description_parts)}"
-            
+
             options.append(
                 discord.SelectOption(
                     label=f"{user_obj.display_name}",
@@ -659,11 +655,9 @@ class BetViewMenu(Pages):
                 "The bet has been cancelled or the user is not part of the bet.",
                 ephemeral=True,
             )
-        bet_player = (
-            bet.bettor1 if bet.bettor1.user.id == player.discord_id else bet.bettor2
-        )
+        bet_player = bet.bettor1 if bet.bettor1.user.id == player.discord_id else bet.bettor2
         ball_instances = bet_player.proposal
-        
+
         if len(ball_instances) == 0:
             return await interaction.followup.send(
                 f"{bet_player.user} has not added any {settings.plural_collectible_name}.",

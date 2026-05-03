@@ -76,11 +76,7 @@ class Bet(commands.GroupCog):
             return (None, None)
         to_remove: list[BetMenu] = []
         for bet in self.bets[guild.id][channel.id]:
-            if (
-                bet.current_view.is_finished()
-                or bet.bettor1.cancelled
-                or bet.bettor2.cancelled
-            ):
+            if bet.current_view.is_finished() or bet.bettor1.cancelled or bet.bettor2.cancelled:
                 # remove what was supposed to have been removed
                 to_remove.append(bet)
                 continue
@@ -155,6 +151,7 @@ class Bet(commands.GroupCog):
 
         # Import BetMenu dynamically to avoid circular import
         from ballsdex.packages.bet.menu import BetMenu
+
         menu = BetMenu(
             self, interaction, BettingUser(interaction.user, player1), BettingUser(user, player2)
         )
@@ -181,7 +178,9 @@ class Bet(commands.GroupCog):
         """
         bet, bettor = self.get_bet(interaction)
         if not bet or not bettor:
-            await interaction.response.send_message("You do not have an ongoing bet.", ephemeral=True)
+            await interaction.response.send_message(
+                "You do not have an ongoing bet.", ephemeral=True
+            )
             return
         if bettor.locked:
             await interaction.response.send_message(
@@ -293,7 +292,7 @@ class Bet(commands.GroupCog):
         total = await query.count()  # total number of balls matching filters
 
         MAX_PAGES = 200
-        ITEMS_PER_PAGE = 25 
+        ITEMS_PER_PAGE = 25
         MAX_ITEMS = MAX_PAGES * ITEMS_PER_PAGE
 
         query = query.limit(MAX_ITEMS)
@@ -310,17 +309,22 @@ class Bet(commands.GroupCog):
             return
 
         from ballsdex.packages.bet.menu import BulkAddView
+
         view = BulkAddView(interaction, balls, self)  # type: ignore
         content_message = (
-            f"Showing first **{MAX_ITEMS}** of **{total}** {settings.plural_collectible_name}.\n\n"
-            "*Use more specific filters to find what you’re looking for.*\n\n"
-            f"Select the {settings.plural_collectible_name} you want to add to your bet proposal, "
-            "note that the display will wipe on pagination however "
-            f"the selected {settings.plural_collectible_name} will remain."
-        ) if total > MAX_ITEMS else (
-            f"Select the {settings.plural_collectible_name} you want to add to your bet proposal, "
-            "note that the display will wipe on pagination however "
-            f"the selected {settings.plural_collectible_name} will remain."
+            (
+                f"Showing first **{MAX_ITEMS}** of **{total}** {settings.plural_collectible_name}.\n\n"
+                "*Use more specific filters to find what you’re looking for.*\n\n"
+                f"Select the {settings.plural_collectible_name} you want to add to your bet proposal, "
+                "note that the display will wipe on pagination however "
+                f"the selected {settings.plural_collectible_name} will remain."
+            )
+            if total > MAX_ITEMS
+            else (
+                f"Select the {settings.plural_collectible_name} you want to add to your bet proposal, "
+                "note that the display will wipe on pagination however "
+                f"the selected {settings.plural_collectible_name} will remain."
+            )
         )
 
         await view.start(content=content_message)
@@ -441,30 +445,30 @@ class Bet(commands.GroupCog):
                 return
 
         sorted_balls = sort_balls(sort, target_bettor.proposal, reverse=reverse)
-        
+
         # Use the CountryballsViewer if available, otherwise create a simple embed
         try:
             from ballsdex.packages.balls.countryballs_paginator import CountryballsViewer
+
             paginator = CountryballsViewer(
-                interaction,
-                sorted_balls,
-                title=f"{target_bettor.user.name}'s bet proposal"
+                interaction, sorted_balls, title=f"{target_bettor.user.name}'s bet proposal"
             )
             await paginator.start(ephemeral=True)
         except ImportError:
             # Fallback to simple embed if CountryballsViewer is not available
             embed = discord.Embed(
-                title=f"{target_bettor.user.name}'s bet proposal",
-                color=discord.Colour.gold()
+                title=f"{target_bettor.user.name}'s bet proposal", color=discord.Colour.gold()
             )
-            
+
             description_lines = []
             for i, ball in enumerate(sorted_balls[:20], 1):  # Limit to 20 for embed limits
-                description_lines.append(f"{i}. {ball.description(short=True, include_emoji=True, bot=self.bot)}")
-            
+                description_lines.append(
+                    f"{i}. {ball.description(short=True, include_emoji=True, bot=self.bot)}"
+                )
+
             if len(sorted_balls) > 20:
                 description_lines.append(f"... and {len(sorted_balls) - 20} more")
-            
+
             embed.description = "\n".join(description_lines) if description_lines else "*Empty*"
             await interaction.response.send_message(embed=embed, ephemeral=True)
 
@@ -480,35 +484,31 @@ class Bet(commands.GroupCog):
             )
             return
 
-        embed = discord.Embed(
-            title="FootballDex Bet Information",
-            color=discord.Colour.gold()
-        )
+        embed = discord.Embed(title="FootballDex Bet Information", color=discord.Colour.gold())
 
-        
         embed.add_field(
             name="Bettor 1",
             value=f"{bet.bettor1.user.mention}\n"
-                  f"Players: {len(bet.bettor1.proposal)}\n"
-                  f"Status: {'🔒 Locked' if bet.bettor1.locked else '✏️ Editing'}"
-                  f"{'✅ Accepted' if bet.bettor1.accepted else ''}",
-            inline=True
+            f"Players: {len(bet.bettor1.proposal)}\n"
+            f"Status: {'🔒 Locked' if bet.bettor1.locked else '✏️ Editing'}"
+            f"{'✅ Accepted' if bet.bettor1.accepted else ''}",
+            inline=True,
         )
-        
+
         embed.add_field(
-            name="Bettor 2", 
+            name="Bettor 2",
             value=f"{bet.bettor2.user.mention}\n"
-                  f"Players: {len(bet.bettor2.proposal)}\n"
-                  f"Status: {'🔒 Locked' if bet.bettor2.locked else '✏️ Editing'}"
-                  f"{'✅ Accepted' if bet.bettor2.accepted else ''}",
-            inline=True
+            f"Players: {len(bet.bettor2.proposal)}\n"
+            f"Status: {'🔒 Locked' if bet.bettor2.locked else '✏️ Editing'}"
+            f"{'✅ Accepted' if bet.bettor2.accepted else ''}",
+            inline=True,
         )
-        
+
         total_balls = len(bet.bettor1.proposal) + len(bet.bettor2.proposal)
         embed.add_field(
             name="Total Items at Stake",
             value=f"**{total_balls} Players" + "\nWinner takes all!**",
-            inline=False
+            inline=False,
         )
 
         await interaction.response.send_message(embed=embed, ephemeral=True)

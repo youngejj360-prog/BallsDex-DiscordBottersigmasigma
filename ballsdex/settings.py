@@ -226,8 +226,7 @@ def read_settings(path: "Path"):
 
 
 def write_default_settings(path: "Path"):
-    path.write_text(
-        """# yaml-language-server: $schema=json-config-ref.json
+    path.write_text("""# yaml-language-server: $schema=json-config-ref.json
 
 # paste the bot token after regenerating it here
 discord-token: 
@@ -394,8 +393,7 @@ catch:
   # the message that appears when a user is to slow to catch a ball
   slow_msgs:
     - "{user} Sorry, this {collectible} was caught already!"
-  """  # noqa: W291
-    )
+  """)  # noqa: W291
 
 
 def update_settings(path: "Path"):
